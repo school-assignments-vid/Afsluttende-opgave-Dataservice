@@ -1,7 +1,6 @@
 "use client";
 
 import { Carousel } from "@/components/public/carousel";
-import Image from "next/image";
 import useSWRImmutable from "swr/immutable";
 import { IconAlertTriangle, IconForbid } from "@tabler/icons-react";
 
@@ -179,15 +178,11 @@ export default function Home() {
                     key={service._id}
                     className="flex flex-1 flex-col overflow-hidden"
                   >
-                    <div className="relative w-full aspect-square">
-                      <Image
-                        src={imageSrc}
-                        alt={service.title}
-                        fill
-                        style={{ objectFit: "cover" }}
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                      />
-                    </div>
+                    <img
+                      src={imageSrc}
+                      alt={service.title}
+                      className="w-full aspect-square object-cover"
+                    />
                     <div className="p-4 flex flex-col gap-2 h-1/3">
                       <h2 className="text-xl font-bold text-green-700/60">
                         {service.title}
@@ -210,7 +205,7 @@ export default function Home() {
         ) : reviewsLoading ? (
           <ReviewCarouselSkeleton />
         ) : reviewsData && reviewsData.length > 0 ? (
-          <Carousel items={reviewsData} />
+          <Carousel data={reviewsData} />
         ) : (
           <div className="text-center text-white py-20">
             <p className="text-xl font-semibold">Ingen anmeldelser fundet.</p>

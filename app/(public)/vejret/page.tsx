@@ -18,7 +18,7 @@ function getWeatherIconUrl(
 
 function getDailyForecasts(list: ForecastItem[]): ForecastItem[] {
   const dateMap = new Map<string, ForecastItem>();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Date().toLocaleDateString("en-CA");
 
   for (const item of list) {
     const date = item.dt_txt.slice(0, 10);
@@ -125,8 +125,8 @@ export default function Page() {
             Location Access Denied
           </h2>
           <p className="text-lg text-red-600">
-            **{locationError}**. To show local weather, please enable location
-            services for this website.
+            <span className="font-bold">{locationError}</span>. To show local
+            weather, please enable location services for this website.
           </p>
         </div>
       </div>
@@ -161,8 +161,9 @@ export default function Page() {
             Weather Data Unavailable
           </h2>
           <p className="text-lg text-yellow-600">
-            **Could not fetch forecast**. This might be due to a server issue or
-            an invalid API key. Please try again later.
+            <span className="font-bold">Could not fetch forecast.</span> This
+            might be due to a server issue or an invalid API key. Please try
+            again later.
           </p>
         </div>
       </div>
@@ -218,7 +219,6 @@ export default function Page() {
                           className="flex flex-col items-center text-center w-20"
                         >
                           <span className="font-medium text-sm">{time}</span>
-                          {/* Jeg gad sku ikke at prøve at finde den rigtige domæne til billederne så jeg bruger bare img i stedet for <Image /> */}
                           <img
                             src={iconUrl}
                             alt=""

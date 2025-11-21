@@ -1,115 +1,82 @@
 "use client";
 
 import React from "react";
-import useEmblaCarousel, {
-  type UseEmblaCarouselType,
-} from "embla-carousel-react";
+import useEmblaCarousel from "embla-carousel-react";
+import { IconQuoteFilled } from "@tabler/icons-react";
 
-type CarouselItem = {
+interface TestimonialData {
   _id: string;
   author: string;
   content: string;
-};
+}
 
-type CarouselItems = CarouselItem[];
-
-type CarouselApi = UseEmblaCarouselType[1];
-
-export function Carousel({ items }: { items: CarouselItems }) {
-  const [carouselRef, api] = useEmblaCarousel({
-    axis: "x",
+export function Carousel({ data }: { data: TestimonialData[] }) {
+  const [viewportRef, emblaApi] = useEmblaCarousel({
     loop: true,
-    dragFree: false,
-    containScroll: "trimSnaps",
+    align: "center",
+    skipSnaps: false,
   });
-  const [selectedIndex, setSelectedIndex] = React.useState(0);
 
-  const onSelect = React.useCallback((api: CarouselApi) => {
-    if (!api) return;
-    setSelectedIndex(api.selectedScrollSnap());
-  }, []);
-
-  const scrollPrev = React.useCallback(() => {
-    api?.scrollPrev();
-  }, [api]);
-
-  const scrollNext = React.useCallback(() => {
-    api?.scrollNext();
-  }, [api]);
-
-  const scrollTo = React.useCallback(
-    (index: number) => {
-      api?.scrollTo(index);
-    },
-    [api]
+  const scrollPrev = React.useCallback(
+    () => emblaApi && emblaApi.scrollPrev(),
+    [emblaApi]
+  );
+  const scrollNext = React.useCallback(
+    () => emblaApi && emblaApi.scrollNext(),
+    [emblaApi]
   );
 
-  const handleKeyDown = React.useCallback(
-    (event: React.KeyboardEvent<HTMLDivElement>) => {
-      if (event.key === "ArrowLeft") {
-        event.preventDefault();
+  const handleKeyboardNav = React.useCallback(
+    (e: React.KeyboardEvent) => {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
         scrollPrev();
-      } else if (event.key === "ArrowRight") {
-        event.preventDefault();
+      }
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
         scrollNext();
       }
     },
     [scrollPrev, scrollNext]
   );
 
-  React.useEffect(() => {
-    if (!api) return;
-    onSelect(api);
-    api.on("reInit", onSelect);
-    api.on("select", onSelect);
-
-    return () => {
-      api?.off("select", onSelect);
-      api?.off("reInit", onSelect);
-    };
-  }, [api, onSelect]);
-
-  if (!items || items.length === 0) {
-    return null;
-  }
+  if (!data?.length) return null;
 
   return (
-    <div
-      onKeyDownCapture={handleKeyDown}
-      className="relative w-full h-full rounded-lg py-8 px-12"
-      role="region"
-      aria-roledescription="carousel"
+    <section
+      className="w-full max-w-5xl mx-auto px-4 py-12"
+      onKeyDown={handleKeyboardNav}
       tabIndex={0}
+      aria-label="Testimonials Carousel"
     >
-      <div ref={carouselRef} className="overflow-hidden h-full">
-        <div className="flex -ml-4 h-full min-h-[250px]">
-          {items.map((entry, index) => (
-            <div key={index} className="shrink-0 w-full pl-4">
-              <div className="p-6 h-full flex flex-col justify-center items-center text-center max-w-4xl mx-auto">
-                <blockquote className="italic text-white text-3xl font-light leading-relaxed">
-                  &quot;{entry.content}&quot;
-                </blockquote>
-                <p className="mt-8 pt-4 border-t border-white/30 font-semibold text-white text-lg">
-                  {entry.author}
+      <div
+        className="overflow-hidden cursor-grab active:cursor-grabbing"
+        ref={viewportRef}
+      >
+        <div className="flex touch-pan-y">
+          {data.map((item) => (
+            <div
+              className="flex-[0_0_100%] min-w-0 pl-0 relative"
+              key={item._id}
+            >
+              <div className="p-8 md:p-12 flex flex-col items-center justify-center min-h-[300px]">
+                <IconQuoteFilled className="w-10 h-10 text-white mb-6" />
+
+                <p className="text-xl md:text-2xl font-medium text-white text-center leading-relaxed max-w-2xl select-none">
+                  {item.content}
                 </p>
+
+                <div className="mt-8 flex flex-col items-center select-none">
+                  <div className="w-12 h-1 bg-white rounded-full mb-4" />
+                  <h3 className="text-lg font-bold text-white tracking-wide">
+                    {item.author}
+                  </h3>
+                </div>
               </div>
             </div>
           ))}
         </div>
       </div>
-
-      <div className="absolute bottom-4 left-0 right-0 flex justify-center space-x-2 w-fit mx-auto p-2">
-        {items.map((_, index) => (
-          <button
-            key={index}
-            className={`size-2 rounded-full transition-colors ${
-              index === selectedIndex ? "bg-white" : "bg-white/40"
-            }`}
-            onClick={() => scrollTo(index)}
-            aria-label={`Go to slide ${index + 1}`}
-          />
-        ))}
-      </div>
-    </div>
+    </section>
   );
 }
